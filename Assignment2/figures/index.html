@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asg2 Figures</title>
+<style>
+  :root { --bg: #f6f6f4; --card: #fff; --ink: #1f2433; --muted: #5a6070; --navy: #2e3a8c; --rule: #e3e5ea; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Helvetica, Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--navy); color: #fff; padding: 10px 24px; display: flex; gap: 20px; align-items: center; }
+  header a { color: #fff; text-decoration: none; opacity: .85; } header a:hover { opacity: 1; }
+  header b { margin-right: auto; }
+  main { max-width: 1500px; margin: 0 auto; padding: 8px 24px 60px; }
+  h2 { color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 4px; margin-top: 36px; scroll-margin-top: 56px; }
+  figure { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; margin: 16px 0; padding: 12px; }
+  figure img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; display: flex; justify-content: space-between; }
+  figcaption code { color: var(--ink); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .grid figure { margin: 0; }
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; overflow: auto; cursor: zoom-out; z-index: 5; }
+  #zoom img { display: block; margin: 20px auto; max-width: none; width: 96vw; background: #fff; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 8px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+</style>
+</head>
+<body>
+<header><b>Asg2 figures by question</b><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#other">Unused</a>
+  <a href="#" onclick="location.reload(); return false">↻ reload</a>
+  <a id="newtab" href="http://localhost:8781/" target="_blank" hidden>↗ 在外部瀏覽器開啟（才能右鍵複製）</a></header>
+<main id="main"></main>
+<div id="zoom" onclick="this.style.display='none'"><img alt=""></div>
+<script>
+// [section id, title, [[file, note], ...] or a "grid" pair]; files are next to this page
+const S = [
+  ["q1", "Q1 · Schema and data", [["fig_schema.png", "Q1 schema"], ["data_volume.png", "data: daily rows per activity"], ["persistence.png", "data: persistence"]]],
+  ["q2", "Q2 · Relational graph", [["fig_table_to_graph.png", "1 · table → graph"], ["fig_graph_to_embed.png", "2 · graph → embedding"],
+                                    ["fig_graph_relation.png", "3 · graph with relations"], ["q2_crosstable.png", "4 · results per activity"]]],
+  ["q3", "Q3 · Time", [["fig_temporal.png", "cutoff + row age"], ["fig_counts.png", "gap-aware counts"], ["fig_drift.png", "drift / thresholds"], ["q3_delta.png", "variants vs final GNN, both validation sets"]]],
+  ["q4", "Q4 · Pipeline and validation", [["fig_framework.png", "framework"], ["fig_protocol.png", "validation protocol"], ["hp_grid.png", "hyperparameter grid"]]],
+  ["other", "Not in the deck", [["ablation.png", ""], ["thresholds.png", ""], ["base_rates.png", ""]]],
+];
+const t = Date.now();  // cache-buster: reload always shows the newest render
+const main = document.getElementById("main");
+for (const [id, title, figs] of S) {
+  const h = document.createElement("h2"); h.id = id; h.textContent = title; main.append(h);
+  const box = id === "other" ? Object.assign(document.createElement("div"), {className: "grid"}) : main;
+  for (const [f, note] of figs) {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<img src="${f}?t=${t}" alt="${note || f}" loading="lazy"><figcaption><span>${note}</span><code>${f}</code></figcaption>`;
+    fig.querySelector("img").onclick = e => { const z = document.getElementById("zoom"); z.querySelector("img").src = e.target.src; z.style.display = "block"; };
+    box.append(fig);
+  }
+  if (box !== main) main.append(box);
+}
+// right-click an image: copy it to the clipboard as PNG
+const toast = Object.assign(document.createElement("div"), {id: "toast"}); document.body.append(toast);
+const say = s => { toast.textContent = s; toast.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => toast.style.opacity = 0, 1500); };
+// inside an iframe without clipboard-write (e.g. an editor's built-in browser) keep the native menu instead
+const pol = document.permissionsPolicy || document.featurePolicy;
+const canCopy = !pol || pol.allowsFeature("clipboard-write");
+if (!canCopy) document.getElementById("newtab").hidden = false;
+document.addEventListener("contextmenu", async e => {
+  if (e.target.tagName !== "IMG" || !canCopy) return;
+  e.preventDefault();
+  try {
+    const blob = await (await fetch(e.target.src)).blob();
+    await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    say("已複製 " + e.target.src.split("/").pop().split("?")[0]);
+  } catch (err) { say("複製失敗：" + err.message); }
+});
+</script>
+</body>
+</html>
