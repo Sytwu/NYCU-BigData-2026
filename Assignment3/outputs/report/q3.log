@@ -1,0 +1,28 @@
+                                                               honest QWK      sd  diff vs full  full better in
+full model: lookup + group policy (LightGBM + CatBoost ranks)      0.4229  0.0009        0.0000          0.0000
+− CatBoost ranks (LightGBM only)                                   0.4226  0.0014       -0.0003          0.5333
+− LightGBM ranks (CatBoost only)                                   0.4230  0.0014        0.0000          0.5333
+− stage 2 (lookup table only)                                      0.4205  0.0000       -0.0024          1.0000
+group policy → global cut points on the LightGBM score             0.4212  0.0013       -0.0018          0.8667
+  global cuts, − floor(alcohol) feature                            0.4212  0.0008       -0.0017          0.8667
+  global cuts, − 5-seed bagging                                    0.4213  0.0019       -0.0017          0.8000
+  global cuts → rounding                                           0.3112  0.0008       -0.1118          1.0000
+reference: EBM classifier (intrinsic), global cuts                 0.4194  0.0011       -0.0035          1.0000
+reference: TabPFN classifier (black box), global cuts              0.4207  0.0010       -0.0022          1.0000
+group policy (final model)                            0.4450
+LightGBM + floor(alcohol), 5-seed bag, global cuts    0.4454
+EBM classifier, global cuts                           0.4418
+                                honest QWK  diff vs all
+all 11 features                     0.4235       0.0000
+− fixed acidity                     0.4216      -0.0019
+− volatile acidity                  0.4226      -0.0009
+− citric acid                       0.4232      -0.0002
+− residual sugar                    0.4225      -0.0010
+− chlorides                         0.4234      -0.0001
+− free sulfur dioxide               0.4234      -0.0001
+− total sulfur dioxide              0.4217      -0.0018
+− density                           0.4222      -0.0013
+− pH                                0.4203      -0.0032
+− sulphates                         0.4225      -0.0010
+− alcohol (and floor(alcohol))      0.1336      -0.2898
+alcohol only                        0.4187      -0.0048

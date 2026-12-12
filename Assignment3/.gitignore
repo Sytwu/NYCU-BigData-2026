@@ -1,0 +1,27 @@
+data/
+__pycache__/
+catboost_info/
+ref/papers/pdf/
+# other people's Kaggle notebooks (plagiarism rule); only our own notes in ref/kaggle/README.md are kept
+ref/kaggle/notebooks/
+
+# Kaggle rule "Use only the files provided on the Data tab": the external-data checks stay local
+sanity/
+experiments/local_*
+
+# working log and overview (they describe the local external-data checks above)
+docs/STATE.md
+docs/overview.html
+
+# outputs: keep only the report figures/tables and the three Kaggle submissions
+outputs/*
+!outputs/report/
+!outputs/e7/
+outputs/e7/*
+!outputs/e7/subs/
+outputs/e7/subs/*
+!outputs/e7/subs/group_policy.csv
+!outputs/e7/subs/lgbm_ai_bag.csv
+!outputs/runs/
+outputs/runs/*
+!outputs/runs/ebm_clf/

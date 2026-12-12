@@ -1,0 +1,20 @@
+# Python 3.11
+numpy==2.4.6
+pandas==3.1.0
+scikit-learn==1.9.1
+scipy==1.17.1
+matplotlib==3.11.2
+lightgbm==4.7.0
+interpret-core==0.7.8  # EBM
+tabicl==2.2.1  # E5 only (GPU); torch comes with it
+# experiments/ (E7) only
+xgboost==3.2.0
+catboost==1.2.10  # also questions/q1
+statsmodels==0.15.0  # ordered logit
+transformers==5.26.0  # LLM in-context learning (GPU)
+shap==0.51.0  # questions/q4
+pgmpy==1.1.2  # experiments/bn_generator (E13)
+# download.sh
+kaggle==2.2.5
+six  # kaggle 2.2.5 imports it but does not declare it
+optuna==5.1.0  # experiments/tune_cat.py only

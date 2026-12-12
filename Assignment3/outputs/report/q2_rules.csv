@@ -1,0 +1,6 @@
+floor(alcohol),wines,mean quality,stage-1 grade,stage-2 rule
+9.x,8108,5.38,5,none
+10.x,3647,5.75,6,none
+11.x,2499,6.17,7,demote lowest 10.0%
+12.x,703,6.48,8,demote lowest 40.0%
+13+,43,5.98,6,none

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 3 Report — 中英對照</title>
+<!-- Reading copy of docs/report.typ (the submitted PDF is docs/Asg3_315551056.pdf). Keep the English text in step with it. -->
+<style>
+  :root { --navy: #1f3864; --line: #d7dce3; --muted: #5b6573; --bg: #fff; --soft: #f5f7fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.65 "Noto Serif CJK TC", "Times New Roman", Georgia, serif; color: #1c2430; background: var(--bg); }
+  header.bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.95); border-bottom: 1px solid var(--line);
+               display: flex; gap: .5rem; align-items: center; padding: .5rem 1.2rem; font-family: system-ui, sans-serif; font-size: 14px; }
+  header.bar .title { font-weight: 600; color: var(--navy); margin-right: auto; }
+  header.bar a { color: var(--navy); }
+  .modes button { font: inherit; border: 1px solid var(--line); background: #fff; padding: .25rem .7rem; cursor: pointer; border-radius: 6px; }
+  .modes button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  main { max-width: 1280px; margin: 0 auto; padding: 1.2rem 1.5rem 4rem; }
+  body[data-mode="en"] main, body[data-mode="zh"] main { max-width: 860px; }
+  h1 { color: var(--navy); text-align: center; font-size: 1.7rem; margin: .6rem 0 .1rem; line-height: 1.3; }
+  .sub { text-align: center; color: var(--muted); margin-bottom: 1rem; }
+  h2 { color: var(--navy); font-size: 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; margin-top: 2.2rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin: .6rem 0; }
+  .pair > div { min-width: 0; }
+  body[data-mode="both"] .pair > [lang="en"] { border-right: 1px dashed var(--line); padding-right: 1.6rem; }
+  body[data-mode="en"] .pair, body[data-mode="zh"] .pair { grid-template-columns: 1fr; }
+  body[data-mode="en"] [lang="zh-Hant"], body[data-mode="zh"] [lang="en"] { display: none !important; }
+  [lang="en"] { font-family: "Times New Roman", Georgia, serif; }
+  .pair p, .pair li { margin: .35rem 0; }
+  .pair ul { padding-left: 1.2rem; margin: .3rem 0; }
+  figure { margin: 1rem 0; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  figcaption { font-size: .88rem; color: var(--muted); margin-top: .3rem; text-align: left; }
+  figcaption span { display: block; }
+  table { border-collapse: collapse; margin: .2rem auto; font-size: .9rem; font-family: "Times New Roman", "Noto Serif CJK TC", serif; }
+  th, td { padding: .2rem .6rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead tr { border-top: 1.5px solid #333; border-bottom: 1px solid #999; }
+  tbody tr:last-child { border-bottom: 1.5px solid #333; }
+  tr.sep { border-top: 1px solid #999; }
+  .box { background: var(--soft); border-left: 3px solid var(--navy); padding: .4rem .9rem; border-radius: 4px; }
+  .refs { font-size: .85rem; color: var(--muted); }
+  b { color: #10213f; }
+.prompt{color:#555;margin:.2em 0 .8em}
+</style>
+</head>
+<body data-mode="both">
+<header class="bar">
+  <span class="title">HW3 Report · 中英對照</span>
+  <a href="Asg3_315551056.pdf">PDF</a>
+  <span class="modes" role="group" aria-label="language">
+    <button data-mode="both">對照 Both</button><button data-mode="en">English</button><button data-mode="zh">中文</button>
+  </span>
+</header>
+<main>
+<h1>Assignment 3: Explainable Model for Wine Quality Inference</h1>
+<p class="sub">司徒立中 Li-Zhong Szu-Tu (315551056) · Kaggle display name: 315551056<br>
+GitHub repository: <a href="https://github.com/Sytwu/NYCU-BigData-2026/tree/main/Assignment3">github.com/Sytwu/NYCU-BigData-2026/tree/main/Assignment3</a></p>
+
+<h2>Setup · 設定</h2>
+<div class="pair">
+  <div lang="en"><p>The data has 15,000 training and 10,000 test wines with 11 physicochemical features and quality 3–8, synthetically generated from the red-wine data [1, 2]; only the competition files are used. Train and test are indistinguishable (adversarial AUC 0.497), so we select models by cross-validation. Every local score is an <b>honest QWK</b>: models give 5-fold out-of-fold scores, the cut points or policy that turn scores into grades are fitted on 4/5 of the rows and graded on the other 1/5, and we report mean ± sd over 5 split seeds × 3 model seeds.</p></div>
+  <div lang="zh-Hant"><p>資料有 15,000 筆訓練、10,000 筆測試，11 個理化特徵，品質 3–8，是以紅酒資料 [1, 2] 合成的；只使用比賽提供的檔案。train 和 test 分不出來（adversarial AUC 0.497），所以用交叉驗證選模型。本機所有分數都是 <b>honest QWK</b>：模型給 5-fold out-of-fold 分數，把分數轉成等級的門檻或規則用 4/5 的資料擬合、在另外 1/5 上評分，結果是 5 個切分 seed × 3 個模型 seed 的 mean ± sd。</p></div>
+</div>
+
+<h2>(10%) Question 1: Preliminary Analysis · 初步分析</h2>
+<p class="prompt"><i>Please provide preliminary analyses to support your model design (e.g., feature analysis, baseline performance).</i></p>
+<figure><img src="../outputs/report/q1_data.png" alt="Figure 1">
+  <figcaption><span lang="en">Figure 1: <b>Data overview.</b> (a) Label distribution. (b) Mean quality vs alcohol. (c) Spearman ρ with quality, overall and inside each ⌊alcohol⌋ group.</span>
+  <span lang="zh-Hant">圖 1：<b>資料概覽。</b>(a) 標籤分布。(b) 平均品質對 alcohol。(c) 各特徵與品質的 Spearman ρ，整體與 ⌊alcohol⌋ 組內。</span></figcaption></figure>
+<figure><table>
+  <thead><tr><th>Baseline</th><th>Honest QWK</th></tr></thead>
+  <tbody>
+    <tr><td>Lookup table on ⌊alcohol⌋: 9→5, 10→6, 11→7, 12→8, 13+→6 (fixed, no cut points)</td><td>0.4205</td></tr>
+    <tr><td>Linear regression + QWK-fitted cut points</td><td>0.4054 ± 0.0012</td></tr>
+    <tr><td>EBM classifier, ⌊alcohol⌋ only + cut points</td><td>0.4188 ± 0.0007</td></tr>
+    <tr><td>EBM classifier, 11 features + cut points</td><td>0.4194 ± 0.0011</td></tr>
+    <tr><td>LightGBM regressor, 11 features + cut points</td><td>0.4209 ± 0.0010</td></tr>
+    <tr><td>LightGBM + ⌊alcohol⌋ (5-seed bag), rounded instead of cut points</td><td>0.3112 ± 0.0008</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 1: <b>Baselines.</b> The lookup table is the best monotone table on the training labels.</span><span lang="zh-Hant">表 1：<b>Baseline。</b>查表是在訓練標籤上最好的單調表。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Observations.</b></p><ul>
+    <li><b>Quality is a step function of ⌊alcohol⌋ (Fig. 1b).</b> It jumps exactly at 10, 11 and 12% and is flat in between.</li>
+    <li><b>Little signal is left in the other features (Fig. 1c).</b> Pooled within ⌊alcohol⌋ groups, every |ρ| ≤ 0.04; per group, the largest is pH in 12.x (−0.16), the rest are ≤ 0.08 (13+ has only 43 wines). OOF log loss drops from 1.186 (class prior) to 1.062 with a ⌊alcohol⌋ table, but only to 1.060 with CatBoost on ⌊alcohol⌋ + the 10 other features.</li>
+    <li><b>A five-entry table already matches every learned model (Table 1),</b> and turning scores into grades matters more than the model: cut points fitted for QWK beat rounding by 0.11.</li>
+  </ul></div>
+  <div lang="zh-Hant"><p><b>觀察。</b></p><ul>
+    <li><b>品質是 ⌊alcohol⌋ 的階梯函數（圖 1b）。</b>剛好在 10、11、12% 跳一階，中間是平的。</li>
+    <li><b>其他特徵幾乎沒有剩下訊號（圖 1c）。</b>合併各 ⌊alcohol⌋ 組計算時所有 |ρ| ≤ 0.04；逐組看，最大的是 12.x 的 pH（−0.16），其餘都 ≤ 0.08（13+ 只有 43 瓶）。OOF log loss 從 1.186（類別先驗）降到 1.062（⌊alcohol⌋ 查表），用 CatBoost 加上 ⌊alcohol⌋ 與其他 10 個特徵也只到 1.060。</li>
+    <li><b>五格查表已經和所有學習型模型打平（表 1），</b>而且分數怎麼轉成等級比模型本身重要：為 QWK 擬合的門檻比四捨五入高 0.11。</li>
+  </ul></div>
+</div>
+
+<h2>(10%) Question 2: Model Design · 模型設計</h2>
+<p class="prompt"><i>Please provide the figure of your model framework and explain how your design balances explainability and model performance.</i></p>
+<figure><img src="figures/framework.svg" alt="Figure 2">
+  <figcaption><span lang="en">Figure 2: <b>Framework of the final model</b> ("lookup + group policy"), traced on test wine 19990.</span>
+  <span lang="zh-Hant">圖 2：<b>最終模型架構</b>（「查表 + 分組規則」），以 test 酒 19990 為例。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Stage 1</b> assigns a grade from the ⌊alcohol⌋ lookup table. <b>Stage 2</b> ranks wines inside each alcohol group by the average percentile of two models, a LightGBM regressor [4] and a CatBoost classifier [5] that does not see raw alcohol. Percentiles are taken within the batch being graded (the held-out fold in CV, the test set on Kaggle). For each group it learns one rule, "move the lowest (or highest) fraction <i>f</i> of wines down (or up) one grade", kept only if it improves training QWK.</p></div>
+  <div lang="zh-Hant"><p><b>第一階段</b>用 ⌊alcohol⌋ 查表給等級。<b>第二階段</b>在每個酒精組內，用兩個模型百分位的平均排序：LightGBM 回歸 [4]，以及看不到原始 alcohol 的 CatBoost 分類器 [5]。百分位是在被評分的那批資料內計算（CV 是 held-out fold，Kaggle 是 test set）。每組學一條規則「最低（或最高）比例 <i>f</i> 的酒調降（或調升）一級」，只有能提高訓練 QWK 才保留。</p></div>
+</div>
+<figure><table>
+  <thead><tr><th>⌊alcohol⌋</th><th>Train wines</th><th>Mean quality</th><th>Stage 1</th><th style="text-align:left">Stage 2 (learned)</th></tr></thead>
+  <tbody>
+    <tr><td>9.x</td><td>8,108</td><td>5.38</td><td>5</td><td style="text-align:left">—</td></tr>
+    <tr><td>10.x</td><td>3,647</td><td>5.75</td><td>6</td><td style="text-align:left">—</td></tr>
+    <tr><td>11.x</td><td>2,499</td><td>6.17</td><td>7</td><td style="text-align:left">→ 6 if mean pct ≤ 0.10</td></tr>
+    <tr><td>12.x</td><td>703</td><td>6.48</td><td>8</td><td style="text-align:left">→ 7 if mean pct ≤ 0.40</td></tr>
+    <tr><td>13+</td><td>43</td><td>5.98</td><td>6</td><td style="text-align:left">—</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 2: <b>Alcohol groups and learned rules.</b> 309 test wines (3.1%) are demoted; none are promoted.</span>
+  <span lang="zh-Hant">表 2：<b>酒精組與學到的規則。</b>test 有 309 瓶（3.1%）被調降，沒有被調升的。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Balancing explainability and performance.</b></p><ul>
+    <li><b>Explainable:</b> 96.9% of test predictions are a table lookup, and each of the other 3.1% is a one-grade demotion with a stated rank, explained by SHAP (Question 4).</li>
+    <li><b>Accurate:</b> separate rules per group use the weak within-group signal only where it helps, which global cut points cannot do (Table 4).</li>
+    <li><b>Robust:</b> percentiles make the two models comparable. Inside 12.x, LightGBM's rank correlates with raw alcohol (ρ = −0.28, its bias near 13%) while CatBoost's does not (−0.03), so averaging limits that bias.</li>
+  </ul></div>
+  <div lang="zh-Hant"><p><b>可解釋性與效能的平衡。</b></p><ul>
+    <li><b>可解釋：</b>96.9% 的 test 預測就是查表結果，其餘 3.1% 都是降一級，每一筆都能用 SHAP 解釋（Question 4）。</li>
+    <li><b>準確：</b>每組各自一條規則，只在有幫助的組用到微弱的組內訊號，全域門檻做不到這點（表 4）。</li>
+    <li><b>穩健：</b>百分位讓兩個模型可以直接比較。在 12.x 組內，LightGBM 的排名和原始 alcohol 相關（ρ = −0.28，即 13% 附近的偏差），CatBoost 則沒有（−0.03），平均後能壓低這個偏差。</li>
+  </ul></div>
+</div>
+
+<h2>(10%) Question 3: Ablation Study · 消融實驗</h2>
+<p class="prompt"><i>Report your final public leaderboard score on Kaggle and conduct an ablation study to evaluate the effectiveness of your model design.</i></p>
+<figure><table>
+  <thead><tr><th>Kaggle submission</th><th>Public LB</th><th>Honest QWK</th></tr></thead>
+  <tbody>
+    <tr><td><b>Final: lookup + group policy</b></td><td><b>0.4450</b></td><td><b>0.4229</b></td></tr>
+    <tr><td>LightGBM + ⌊alcohol⌋ (5-seed bag), global cut points</td><td>0.4454</td><td>0.4212</td></tr>
+    <tr><td>EBM classifier, global cut points</td><td>0.4418</td><td>0.4194</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 3: <b>Kaggle submissions</b> (Baseline 3: 0.4364). The first two are selected for the private leaderboard, which shows the better public score, 0.4454. The public set has only 2,000 rows (sd ≈ 0.005 between near-identical submissions), so we rank by honest QWK.</span>
+  <span lang="zh-Hant">表 3：<b>Kaggle 提交</b>（Baseline 3：0.4364）。前兩個被勾選進 private leaderboard，排行榜顯示較高的 public 分數 0.4454。public 只有 2,000 筆（相近提交之間 sd ≈ 0.005），所以用 honest QWK 排序。</span></figcaption></figure>
+<figure><img src="../outputs/report/q3_ablation.png" alt="Figure 3">
+  <figcaption><span lang="en">Figure 3: <b>Ablations.</b> Left: design ablation (mean ± sd over 15 splits). Right: removing one feature from LightGBM + ⌊alcohol⌋.</span>
+  <span lang="zh-Hant">圖 3：<b>消融。</b>左：設計消融（15 次切分的 mean ± sd）。右：從 LightGBM + ⌊alcohol⌋ 拿掉一個特徵。</span></figcaption></figure>
+<figure><table>
+  <thead><tr><th>Variant (one change to the full model)</th><th>Honest QWK</th><th>Δ</th><th>Full wins</th></tr></thead>
+  <tbody>
+    <tr><td><b>Full model</b></td><td><b>0.4229 ± 0.0009</b></td><td>—</td><td>—</td></tr>
+    <tr><td>− CatBoost ranker</td><td>0.4226 ± 0.0014</td><td>−0.0003</td><td>8 / 15</td></tr>
+    <tr><td>− LightGBM ranker</td><td>0.4230 ± 0.0014</td><td>+0.0000</td><td>8 / 15</td></tr>
+    <tr><td>− stage 2 (fixed lookup table only)</td><td>0.4205</td><td>−0.0024</td><td>15 / 15</td></tr>
+    <tr><td>group policy → global cut points</td><td>0.4212 ± 0.0013</td><td>−0.0018</td><td>13 / 15</td></tr>
+    <tr><td>EBM classifier [6] (intrinsic)</td><td>0.4194 ± 0.0011</td><td>−0.0035</td><td>15 / 15</td></tr>
+    <tr><td>TabPFN classifier [7] (black box)</td><td>0.4207 ± 0.0010</td><td>−0.0022</td><td>15 / 15</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 4: <b>Design ablation.</b> "Full wins" counts the paired splits where the full model scores higher.</span>
+  <span lang="zh-Hant">表 4：<b>設計消融。</b>「Full wins」是配對切分中完整模型分數較高的次數。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Observations.</b></p><ul>
+    <li><b>Stage 2 gives a small but consistent gain:</b> +0.0024 over the table in all 15 splits, and +0.0018 over global cut points.</li>
+    <li><b>Which ranker is used does not matter;</b> each one alone is within noise of the pair.</li>
+    <li><b>Only alcohol matters as a feature (Fig. 3, right):</b> without it QWK falls to 0.134, while removing any other feature costs ≈ 0.003 or less.</li>
+  </ul></div>
+  <div lang="zh-Hant"><p><b>觀察。</b></p><ul>
+    <li><b>第二階段增幅小但穩定：</b>比單純查表高 0.0024，15 次切分全勝；比全域門檻高 0.0018。</li>
+    <li><b>用哪個排序器不重要；</b>單用任一個都和兩個一起用的差距在雜訊內。</li>
+    <li><b>只有 alcohol 是重要特徵（圖 3 右）：</b>拿掉它 QWK 掉到 0.134，拿掉其他任一特徵只少約 0.003 或更少。</li>
+  </ul></div>
+</div>
+<figure><table>
+  <thead><tr><th>Other attempts (none adopted)</th><th>Honest QWK / result</th></tr></thead>
+  <tbody>
+    <tr><td>7 engineered ratio and sum features</td><td>±0.002</td></tr>
+    <tr><td>KNN, splines, ordinal models, model blends, TabICL, MLP, VAE</td><td>≤ 0.4218</td></tr>
+    <tr><td>Bayesian-network reconstruction of the generator</td><td>links quality almost only to ⌊alcohol⌋</td></tr>
+    <tr><td>Per-group chemistry rules: tuned on all labels → nested in CV</td><td>0.4263 → 0.4217</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 5: <b>Other experiments.</b> The last row shows a +0.005 selection bias, which is why every score here is honest.</span>
+  <span lang="zh-Hant">表 5：<b>其他實驗。</b>最後一列顯示 +0.005 的選擇偏差，這就是本報告所有分數都用 honest QWK 的原因。</span></figcaption></figure>
+
+<h2>(10%) Question 4: Model Explainability · 模型可解釋性</h2>
+<p class="prompt"><i>How does your model explain its outcomes (intrinsic or post-hoc)? Please provide at least one case study with supporting visualizations.</i></p>
+<div class="pair">
+  <div lang="en"><p>Stage 1 is <b>intrinsic</b>: "12.x% alcohol → grade 8". Stage 2 is explained <b>post hoc</b> with TreeSHAP [3], which gives exact Shapley values for the LightGBM ranker (computed on the same model refit on all training data; its test scores correlate r = 1.000 with the deployed ones). Inside a group, only differences in SHAP change the ranking. The CatBoost half is reported by its percentile.</p></div>
+  <div lang="zh-Hant"><p>第一階段是 <b>intrinsic</b>：「酒精 12.x% → 等級 8」。第二階段用 TreeSHAP [3] 做 <b>post-hoc</b> 解釋，它能算出 LightGBM 排序器的精確 Shapley 值（用同樣設定在全部訓練資料上重新訓練，test 分數和實際部署的相關 r = 1.000）。在同一組內，只有 SHAP 的差異會改變排名。CatBoost 那一半以百分位呈現。</p></div>
+</div>
+<figure><img src="../outputs/report/q4_global.png" alt="Figure 4">
+  <figcaption><span lang="en">Figure 4: <b>Global explanation.</b> Left: mean |SHAP| over all test wines. Right: SHAP values of the 11.x and 12.x wines that stage 2 acts on.</span>
+  <span lang="zh-Hant">圖 4：<b>全域解釋。</b>左：所有 test 酒的平均 |SHAP|。右：第二階段作用的 11.x、12.x 酒的 SHAP 值。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Global view.</b> Alcohol and ⌊alcohol⌋ dominate because they set the group. Within groups, high pH, total SO₂ and citric acid lower the score. In 12.x, pH is the strongest driver besides raw alcohol (mean |SHAP| 0.037 vs 0.041 for alcohol and ≤ 0.008 for the rest), matching its correlation in Question 1; in 11.x, citric acid and total SO₂ lead (≈ 0.016).</p></div>
+  <div lang="zh-Hant"><p><b>全域。</b>alcohol 和 ⌊alcohol⌋ 最重要，因為它們決定分組。在組內，pH、total SO₂、citric acid 高會拉低分數；在 12.x，除了原始 alcohol 之外 pH 影響最大（平均 |SHAP| 0.037，alcohol 0.041，其餘都 ≤ 0.008），和 Question 1 的相關一致；在 11.x 則是 citric acid 和 total SO₂ 領先（約 0.016）。</p></div>
+</div>
+<figure><img src="../outputs/report/q4_case.png" alt="Figure 5">
+  <figcaption><span lang="en">Figure 5: <b>Case study:</b> SHAP values of two 12.x test wines.</span>
+  <span lang="zh-Hant">圖 5：<b>案例：</b>兩瓶 12.x test 酒的 SHAP 值。</span></figcaption></figure>
+<figure><table>
+  <thead><tr><th>id</th><th>Alcohol</th><th>pH</th><th>LightGBM pct</th><th>CatBoost pct</th><th>Mean pct</th><th>Grade</th></tr></thead>
+  <tbody>
+    <tr><td>19990</td><td>12.9</td><td>3.47</td><td>0.002</td><td>0.006</td><td>0.004</td><td>8 → <b>7</b></td></tr>
+    <tr><td>17219</td><td>12.3</td><td>3.22</td><td>0.994</td><td>0.994</td><td>0.994</td><td>8</td></tr>
+  </tbody></table>
+  <figcaption><span lang="en">Table 6: <b>Case-study decisions</b> (12.x rule: demote if mean pct ≤ 0.40).</span>
+  <span lang="zh-Hant">表 6：<b>案例的判斷</b>（12.x 規則：平均百分位 ≤ 0.40 就調降）。</span></figcaption></figure>
+<div class="pair">
+  <div lang="en"><p><b>Case study.</b> Both wines get grade 8 from stage 1. Wine 19990 ranks at the very bottom of 12.x and is demoted to 7. Relative to wine 17219, SHAP attributes its lower score mainly to alcohol (−0.17, close to the drop at 13%) and pH (−0.11, 3.47 vs 3.22). CatBoost, which cannot see raw alcohol, also ranks it in the bottom 1%, so the demotion does not depend on the alcohol boundary effect.</p></div>
+  <div lang="zh-Hant"><p><b>案例。</b>兩瓶酒在第一階段都是 8。19990 在 12.x 排最後面，被降成 7。和 17219 相比，SHAP 把它較低的分數主要歸因於 alcohol（−0.17，接近 13% 的下降點）和 pH（−0.11，3.47 對 3.22）。看不到原始 alcohol 的 CatBoost 也把它排在最後 1%，所以這次調降不是靠酒精邊界效應。</p></div>
+</div>
+
+<h2>References · 參考文獻</h2>
+<div class="refs">
+  <p>[1] P. Cortez et al., Wine Quality, UCI ML Repository, 2009, doi:10.24432/C56S3T.<br>
+  [2] Kaggle, Wine Quality Dataset. https://www.kaggle.com/datasets/yasserh/wine-quality-dataset<br>
+  [3] S. Lundberg et al., From local explanations to global understanding with explainable AI for trees, <i>Nature Machine Intelligence</i> 2, 2020.<br>
+  [4] G. Ke et al., LightGBM, NeurIPS 2017.<br>
+  [5] L. Prokhorenkova et al., CatBoost: unbiased boosting with categorical features, NeurIPS 2018.<br>
+  [6] H. Nori et al., InterpretML: a unified framework for machine learning interpretability, arXiv:1909.09223, 2019.<br>
+  [7] N. Hollmann et al., Accurate predictions on small data with a tabular foundation model, <i>Nature</i> 637, 2025.</p>
+</div>
+</main>
+<script>
+  const set = m => {
+    document.body.dataset.mode = m;
+    document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
+    localStorage.setItem("hw3-report-mode", m);
+  };
+  document.querySelectorAll(".modes button").forEach(b => b.onclick = () => set(b.dataset.mode));
+  set(localStorage.getItem("hw3-report-mode") || "both");
+</script>
+</body>
+</html>

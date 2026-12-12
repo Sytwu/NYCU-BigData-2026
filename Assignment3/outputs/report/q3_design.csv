@@ -1,0 +1,11 @@
+,honest QWK,sd,diff vs full,full better in
+full model: lookup + group policy (LightGBM + CatBoost ranks),0.4229,0.0009,0.0,0.0
+− CatBoost ranks (LightGBM only),0.4226,0.0014,-0.0003,0.5333
+− LightGBM ranks (CatBoost only),0.423,0.0014,0.0,0.5333
+− stage 2 (lookup table only),0.4205,0.0,-0.0024,1.0
+group policy → global cut points on the LightGBM score,0.4212,0.0013,-0.0018,0.8667
+"  global cuts, − floor(alcohol) feature",0.4212,0.0008,-0.0017,0.8667
+"  global cuts, − 5-seed bagging",0.4213,0.0019,-0.0017,0.8
+  global cuts → rounding,0.3112,0.0008,-0.1118,1.0
+"reference: EBM classifier (intrinsic), global cuts",0.4194,0.0011,-0.0035,1.0
+"reference: TabPFN classifier (black box), global cuts",0.4207,0.001,-0.0022,1.0

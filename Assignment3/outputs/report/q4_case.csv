@@ -1,0 +1,3 @@
+,id,fixed acidity,volatile acidity,citric acid,residual sugar,chlorides,free sulfur dioxide,total sulfur dioxide,density,pH,sulphates,alcohol,LightGBM score,LightGBM pct,CatBoost pct,mean pct,stage-1 grade,final grade
+demoted,19990,6.1,0.59,0.02,2.0,0.079,3.0,16.0,0.9926,3.47,0.52,12.9,6.0797,0.0021,0.0063,0.0042,8,7
+kept,17219,7.0,0.55,0.06,2.2,0.08,15.0,35.0,0.997,3.22,0.57,12.3,6.4431,0.9937,0.9937,0.9937,8,8

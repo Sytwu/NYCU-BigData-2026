@@ -1,0 +1,6 @@
+,honest QWK
+lookup table floor(alcohol) -> 5/6/7/8 (no fitting),0.4205 ± 0.0000
+linear regression,0.4054 ± 0.0012
+EBM on floor(alcohol) only,0.4188 ± 0.0007
+"LightGBM, 11 raw features",0.4209 ± 0.0010
+"EBM classifier, 11 raw features",0.4194 ± 0.0011

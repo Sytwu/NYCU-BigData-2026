@@ -1,0 +1,14 @@
+,honest QWK,diff vs all
+all 11 features,0.4235,0.0
+− fixed acidity,0.4216,-0.0019
+− volatile acidity,0.4226,-0.0009
+− citric acid,0.4232,-0.0002
+− residual sugar,0.4225,-0.001
+− chlorides,0.4234,-0.0001
+− free sulfur dioxide,0.4234,-0.0001
+− total sulfur dioxide,0.4217,-0.0018
+− density,0.4222,-0.0013
+− pH,0.4203,-0.0032
+− sulphates,0.4225,-0.001
+− alcohol (and floor(alcohol)),0.1336,-0.2898
+alcohol only,0.4187,-0.0048

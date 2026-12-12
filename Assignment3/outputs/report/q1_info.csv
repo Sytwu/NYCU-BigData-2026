@@ -1,0 +1,4 @@
+,OOF log loss
+class prior,1.186
+floor(alcohol) table,1.0617
+"CatBoost, alc_int + 10 other features",1.0598
